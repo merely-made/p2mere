@@ -28,6 +28,13 @@ pub struct IrohConfig {
 
     /// How long an observed inbound path remains eligible as a fallback dial hint.
     pub observed_address_ttl: Duration,
+
+    /// Whether iroh asks the gateway for a port mapping (UPnP, PCP, NAT-PMP). On by default.
+    ///
+    /// UPnP's gateway search binds a socket on every interface even when the endpoint itself
+    /// binds loopback, so an endpoint no gateway can map, such as a single-host test's, turns it
+    /// off.
+    pub portmapper: bool,
 }
 
 impl Default for IrohConfig {
@@ -39,6 +46,46 @@ impl Default for IrohConfig {
             bind_port_v6: 0,
             observed_address_capacity: 4096,
             observed_address_ttl: Duration::from_secs(30 * 60),
+            portmapper: true,
         }
+    }
+}
+
+impl IrohConfig {
+    /// The portmapper setting iroh's endpoint builder takes.
+    pub(crate) fn portmapper_config(&self) -> iroh::endpoint::PortmapperConfig {
+        match self.portmapper {
+            true => iroh::endpoint::PortmapperConfig::default(),
+            false => iroh::endpoint::PortmapperConfig::Disabled,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use iroh::endpoint::PortmapperConfig;
+
+    use super::IrohConfig;
+
+    #[test]
+    fn the_portmapper_is_on_by_default() {
+        let config = IrohConfig::default();
+        assert!(config.portmapper);
+        assert!(matches!(
+            config.portmapper_config(),
+            PortmapperConfig::Enabled { .. }
+        ));
+    }
+
+    #[test]
+    fn switching_the_portmapper_off_disables_it() {
+        let config = IrohConfig {
+            portmapper: false,
+            ..IrohConfig::default()
+        };
+        assert!(matches!(
+            config.portmapper_config(),
+            PortmapperConfig::Disabled
+        ));
     }
 }

@@ -212,6 +212,7 @@ impl ThreadLocalActor for IrohEndpoint {
                     .secret_key(from_signing_key(state.signing_key.clone()))
                     .transport_config(quic_transport_config)
                     .hooks(state.hooks.clone())
+                    .portmapper_config(config.portmapper_config())
                     .bind_addr(socket_address_v4)?
                     .bind_addr(socket_address_v6)?
                     .bind()

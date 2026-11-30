@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Highlights are marked with a pancake 🥞
 
+## 0.12.2 - 2026-11-29
+
+### Added
+
+- `IrohConfig::portmapper` (default `true`): set `false` and the iroh endpoint skips its
+  UPnP, PCP and NAT-PMP gateway probing. UPnP's search binds a socket on every interface even
+  when the endpoint binds loopback; a single-host endpoint has no gateway to map. The test
+  utilities' loopback config turns it off.
+
+### Changed
+
+- Every p2mere package moves to 0.12.2 in lockstep; only p2mere-net carries a change.
+
 ## 0.12.1 - 2026-11-20
 
 ### Fixed

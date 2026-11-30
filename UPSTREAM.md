@@ -251,3 +251,10 @@ p2mere packages move together to 0.12.0.
 Fork-local lifecycle fix on the 0.12.0 upstream base. Close and join the live
 session actors before finishing the topic event poller. This preserves final
 session events and the store-release guarantee for concurrent shutdown callers.
+
+## Patch 2026-11-29 (version 0.12.2)
+
+Fork-local addition on the 0.12.0 upstream base: `IrohConfig::portmapper`, passed to iroh's
+`portmapper_config`, so a loopback-bound endpoint opens no wildcard socket for UPnP's gateway
+search. Default unchanged (on). All p2mere packages move together to 0.12.2;
+only p2mere-net carries a change.

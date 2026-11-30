@@ -144,6 +144,8 @@ pub fn test_args_from_seed(seed: [u8; 32]) -> ApplicationArguments {
             bind_port_v4: test_port(Ipv4Addr::LOCALHOST.into(), &mut rng),
             bind_ip_v6: Ipv6Addr::LOCALHOST,
             bind_port_v6: test_port(Ipv6Addr::LOCALHOST.into(), &mut rng),
+            // A loopback endpoint has no gateway to map (long-runs L2).
+            portmapper: false,
             ..Default::default()
         })
         .with_rng(rng)
