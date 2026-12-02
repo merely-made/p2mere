@@ -93,8 +93,11 @@ p2panda)". Workspace dependency keys keep the `p2panda-*` names with
 
 ## Intake rule
 
-Upstream work comes in by selective merge or cherry-pick, never a blind
-`upstream/main` merge. Per release-log D7 and D8: wire compatibility with
+Upstream work comes in by selective merge, by cherry-pick, or by a whole
+`upstream/main` merge once every commit in the range has been read and the
+intake's ledger entry says what each part of it does here: taken, reworked, or
+removed in the same intake. A merge nobody has read commit by commit is never
+taken. Per release-log D7 and D8: wire compatibility with
 upstream peers is kept where it costs nothing; a change that breaks
 carrier-neutral use (the same sync, ordering and group machinery over
 Reticulum, I2P, Tor and Noise/TCP as over iroh) is not taken as is. Family
@@ -265,8 +268,9 @@ only p2mere-net carries a change.
 
 Based on p2mere 0.12.2 (`f83bb990`). The merge takes the 27 upstream commits (two of them merges) in
 `6d2379a4..5c49a742`: upstream v0.8.2 (`41bab40e`) and the verifying-key ordering fix after it.
-It is a whole merge of `upstream/main`, as murm_under_p2mere D24 rules, rather than the
-selective intake the rule above describes. All p2mere packages move together to 0.13.0
+It is a reviewed whole merge of `upstream/main` under the rule above (murm_under_p2mere D24):
+all 25 non-merge commits in the range were read before the merge, and the entries below say
+what each part does here. All p2mere packages move together to 0.13.0
 (D25); publishing waits for a separate go-ahead.
 
 - Net and the umbrella leave the fork (D24, applying D12). `p2panda-net` and `p2panda` are
