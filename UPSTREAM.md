@@ -307,5 +307,5 @@ what each part does here. All p2mere packages move together to 0.13.0
 - Declined: nothing outside net and the umbrella. No sync message format changed.
 
 Tests: `test --workspace` passes with and without `--all-features` (287 unit tests and
-13 doc-tests; 3 doc-tests ignored, as before); `check --workspace --all-targets --all-features`
+13 doc-tests; 3 doc-tests ignored); `check --workspace --all-targets --all-features`
 is clean; `cargo deny check` passes.
