@@ -21,6 +21,8 @@ consumer source code does not change; only manifests do.
   `c7cac9afb45d52bdc94e6e2765a1dcf8c79b3734`, 10 commits past `d01898bf`.
   Taken in the 2026-11-09 intake.
 - Code differences from the merge-base to the base tag: 32 files, +1380 -125.
+- Upstream merge-base since the 2026-12-02 intake (0.13.0):
+  `5c49a742e348af76040cb8ba7e7568a7d3f0d919`.
 
 ## Family patches over upstream (merge-base to base tag)
 
@@ -258,3 +260,48 @@ Fork-local addition on the 0.12.0 upstream base: `IrohConfig::portmapper`, passe
 `portmapper_config`, so a loopback-bound endpoint opens no wildcard socket for UPnP's gateway
 search. Default unchanged (on). All p2mere packages move together to 0.12.2;
 only p2mere-net carries a change.
+
+## Intake 2026-12-02 (branch `intake-0.8.2`, version 0.13.0)
+
+Based on p2mere 0.12.2 (`f83bb990`). The merge takes the 27 upstream commits (two of them merges) in
+`6d2379a4..5c49a742`: upstream v0.8.2 (`41bab40e`) and the verifying-key ordering fix after it.
+It is a whole merge of `upstream/main`, as murm_under_p2mere D24 rules, rather than the
+selective intake the rule above describes. All p2mere packages move together to 0.13.0
+(D25); publishing waits for a separate go-ahead.
+
+- Net and the umbrella leave the fork (D24, applying D12). `p2panda-net` and `p2panda` are
+  removed with their workspace entries; the workspace dependency keys only they used
+  (`p2panda-discovery`, `p2panda-sync`, `static_assertions`, `tokio-util`) go too. No remaining
+  crate depends on either: `p2panda-blobs` keeps upstream's uncompiled sources that name
+  `p2panda_net`, behind an empty `lib.rs`, as upstream does. `p2mere-net` 0.12.2 and `p2mere`
+  0.12.2 stay on crates.io for consumers that still name them.
+- Where net went. Murm's `murm-overlay` crate (`crates/overlay`) carries `address_book`,
+  `addrs`, `codec`, `discovery`, `gossip`, `iroh_endpoint` (reworked into the
+  `Carrier`/`CarrierHandle` seam on an endpoint Murm owns), `iroh_mdns`, `supervisor`, `sync`,
+  `test_utils`, `utils` and `watchers`.
+- Fork patches that left with net, and now live in `murm-overlay`: per-instance sync protocol
+  id (`c880761e`), store-agnostic address book (`1a808d9d`), store release on `LogSync`
+  shutdown and its test (`157b3998`, `b837d53a`), exact external ALPN handlers (`9f2c2a01`),
+  sync restore after rejoining overlays (`85f88345`), idle poller finish (`3bb36461`), topic
+  watcher refresh on record write (`d532713f`, `293dcafa`), topic-close wait (`436da84f`), the
+  net half of the `sink` fix (`b6899c09`), ephemeral test-node ports (0.11.1), topic actor
+  join on shutdown (`3800c259`), live-session drain (`987f7e2a`) and `IrohConfig::portmapper`
+  (`f83bb990`). Which sync patches survive upstream's rewrite is decided in the port (D26).
+- Upstream's net changes in the range (the sync session rewrite `6f94e9ad` with `289a77ed`,
+  `501b20b5`, `065a51f5` and `c1a7282d`; the gossip fix `ba97a823`) are not carried here. The
+  gossip fix is ported into `murm-overlay` (D20); the rewrite is ported there once (D21).
+- Taken in the remaining crates: `p2panda-sync` loses its `manager` module and `Manager`
+  trait, and the topic handshake drops its event type parameter for tokio mpsc channels (D21);
+  SQLite transactions drop and roll back synchronously (`acbf33a9`); `VerifyingKey` orders by
+  bytes (`5c49a742`); hpke-rs 0.8.1 (`601525a2`). Upstream's node (umbrella) changes arrive
+  with the merge and are removed with the crate.
+- Reconciled: manifests keep the fork's package names, versions, `[lib]` names, `sink` fix,
+  SQLite decoupling and RustCrypto versions (hkdf 0.13 beside upstream's hpke-rs 0.8.1).
+  `deny.toml` takes upstream's removal of the chrono advisory, which iroh brought, but keeps
+  RUSTSEC-2026-0173: proc-macro-error2 is still reached through hpke-rs on some targets and
+  `cargo deny check` fails without the entry. `RELEASE.md` takes upstream's rewrite.
+- Declined: nothing outside net and the umbrella. No sync message format changed.
+
+Tests: `test --workspace` passes with and without `--all-features` (287 unit tests and
+13 doc-tests; 3 doc-tests ignored, as before); `check --workspace --all-targets --all-features`
+is clean; `cargo deny check` passes.

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Highlights are marked with a pancake 🥞
 
+## 0.13.0 - 2026-12-02
+
+This intake merges upstream through `5c49a742` (upstream 0.8.2 and one later fix). See
+[the intake ledger](UPSTREAM.md#intake-2026-12-02-version-0130) for details.
+
+### Removed
+
+- `p2mere-net` and the umbrella `p2mere` crate leave the fork. Their address book, discovery,
+  gossip, mDNS and sync modules now live in Murm's `murm-overlay` crate. `p2mere-net` 0.12.2
+  stays on crates.io for existing consumers.
+- sync: the `manager` module and `traits::Manager` (upstream's session rewrite moved session
+  handling into the net layer).
+
+### Changed
+
+- sync: `TopicHandshakeInitiator` and `TopicHandshakeAcceptor` lose their event type parameter
+  and send on tokio mpsc channels; `ToSync` derives `PartialEq`.
+- encryption: hpke-rs 0.8.1.
+- Every p2mere package moves to 0.13.0 in lockstep.
+
+### Fixed
+
+- core: `VerifyingKey` orders by key bytes, not the hex string [#1639](https://github.com/p2panda/p2panda/pull/1639)
+- store: Drop transaction and queue rollback synchronously [#1621](https://github.com/p2panda/p2panda/pull/1621)
+
 ## 0.12.2 - 2026-11-29
 
 ### Added

@@ -62,9 +62,8 @@ languages and flavours:
 
 ## Libraries
 
-📦 [`p2panda`](https://crates.io/crates/p2panda) - Out-of-the-box p2panda API for application developers.
-
-📦 [`p2panda-net`](https://crates.io/crates/p2panda-net) - Data-type-agnostic p2p networking, discovery, gossip and local-first sync.
+p2mere, the merely-made fork, carries the libraries below. Upstream's high-level `p2panda`
+crate and `p2panda-net` are not part of the fork since 0.13.0; see [UPSTREAM.md](UPSTREAM.md).
 
 📦 [`p2panda-discovery`](https://crates.io/crates/p2panda-discovery) - Confidential topic and node discovery protocol.
 

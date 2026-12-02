@@ -29,21 +29,17 @@ rand = { version = "0.10.1" }
 rand_chacha = { version = "0.10.0" }
 serde = { version = "1.0.228" }
 serde_bytes = { version = "0.11.19" }
-static_assertions = { version = "1.1.0" }
 test-log = { version = "0.2.21" }
 thiserror = { version = "2.0.18" }
 tokio = { version = "1.52.3", default-features = false }
 tokio-stream = { version = "0.1.18", default-features = false }
-tokio-util = { version = "0.7.18" }
 tracing = { version = "0.1.44" }
 tracing-subscriber = { version = "0.3.23" }
 
 # p2panda workspace
-p2panda-auth = { package = "p2mere-auth", path = "p2panda-auth", version = "0.12.2", default-features = false }
-p2panda-core = { package = "p2mere-core", path = "p2panda-core", version = "0.12.2", default-features = false }
-p2panda-discovery = { package = "p2mere-discovery", path = "p2panda-discovery", version = "0.12.2", default-features = false }
-p2panda-encryption = { package = "p2mere-encryption", path = "p2panda-encryption", version = "0.12.2", default-features = false }
-p2panda-spaces = { package = "p2mere-spaces", path = "p2panda-spaces", version = "0.12.2", default-features = false }
-p2panda-store = { package = "p2mere-store", path = "p2panda-store", version = "0.12.2", default-features = false }
-p2panda-stream = { package = "p2mere-stream", path = "p2panda-stream", version = "0.12.2", default-features = false }
-p2panda-sync = { package = "p2mere-sync", path = "p2panda-sync", version = "0.12.2", default-features = false }
+p2panda-auth = { package = "p2mere-auth", path = "p2panda-auth", version = "0.13.0", default-features = false }
+p2panda-core = { package = "p2mere-core", path = "p2panda-core", version = "0.13.0", default-features = false }
+p2panda-encryption = { package = "p2mere-encryption", path = "p2panda-encryption", version = "0.13.0", default-features = false }
+p2panda-spaces = { package = "p2mere-spaces", path = "p2panda-spaces", version = "0.13.0", default-features = false }
+p2panda-store = { package = "p2mere-store", path = "p2panda-store", version = "0.13.0", default-features = false }
+p2panda-stream = { package = "p2mere-stream", path = "p2panda-stream", version = "0.13.0", default-features = false }
