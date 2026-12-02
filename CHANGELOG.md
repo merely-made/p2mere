@@ -70,6 +70,29 @@ breaking changes to the API of `p2panda-net`:
   ports. Other seeded fixtures check port availability before binding, avoiding
   Windows port exclusion ranges.
 
+## [0.8.2] - 25/11/2026
+
+### Added
+
+- node: More convenient methods to construct Credentials [#1618](https://github.com/p2panda/p2panda/pull/1618)
+
+### Changed
+
+- encryption: Update hpke-rs to v0.8.1 [#1617](https://github.com/p2panda/p2panda/pull/1617)
+- net: Update iroh to v1.5.0 [#1614](https://github.com/p2panda/p2panda/pull/1614)
+- net: Gracefully close all sync actors [#1598](https://github.com/p2panda/p2panda/pull/1598)
+- net: Sync session management re-write [#1612](https://github.com/p2panda/p2panda/pull/1612)
+- node: Always emit replay started/ended events in Node [#1620](https://github.com/p2panda/p2panda/pull/1620)
+- node: Egress improvements and refactors [#1518](https://github.com/p2panda/p2panda/pull/1518)
+
+### Fixed
+
+- sync: Memory-leak caused by not cleaned-up sync sessions [#1612](https://github.com/p2panda/p2panda/pull/1612)
+- sync: Dropped operations during sync when channel ran full [#1612](https://github.com/p2panda/p2panda/pull/1612)
+- net: Don't stop gossip manager when receiving message without subscribers [#1615](https://github.com/p2panda/p2panda/pull/1615)
+- net: Correct behaviour around creating and dropping sync handles for the same topic [#1623](https://github.com/p2panda/p2panda/pull/1623)
+- store: Drop transaction and queue rollback synchronously [#1621](https://github.com/p2panda/p2panda/pull/1621)
+
 ## [0.8.1] - 13/11/2026
 
 ### Changed
@@ -500,18 +523,19 @@ breaking changes to the API of `p2panda-net`:
 
 Version `v0.1.0` represents the first release of the new p2panda stack! You can find out more details by reading our [blog](https://p2panda.org/2024/12/06/p2panda-release.html).
 
-[unreleased]: https://github.com/p2panda/p2panda/compare/v0.8.1...HEAD
-[0.8.1]: https://github.com/p2panda/p2panda/releases/tag/v0.8.1
-[0.8.0]: https://github.com/p2panda/p2panda/releases/tag/v0.8.0
-[0.7.1]: https://github.com/p2panda/p2panda/releases/tag/v0.7.1
-[0.7.0]: https://github.com/p2panda/p2panda/releases/tag/v0.6.1
-[0.6.1]: https://github.com/p2panda/p2panda/releases/tag/v0.6.1
-[0.6.0]: https://github.com/p2panda/p2panda/releases/tag/v0.6.0
-[0.5.2]: https://github.com/p2panda/p2panda/releases/tag/v0.5.2
-[0.5.1]: https://github.com/p2panda/p2panda/releases/tag/v0.5.1
-[0.5.0]: https://github.com/p2panda/p2panda/releases/tag/v0.5.0
-[0.4.0]: https://github.com/p2panda/p2panda/releases/tag/v0.4.0
-[0.3.1]: https://github.com/p2panda/p2panda/releases/tag/v0.3.1
-[0.3.0]: https://github.com/p2panda/p2panda/releases/tag/v0.3.0
-[0.2.0]: https://github.com/p2panda/p2panda/releases/tag/v0.2.0
+[unreleased]: https://github.com/p2panda/p2panda/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/p2panda/p2panda/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/p2panda/p2panda/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/p2panda/p2panda/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/p2panda/p2panda/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/p2panda/p2panda/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/p2panda/p2panda/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/p2panda/p2panda/compare/v0.5.2...v0.6.0
+[0.5.2]: https://github.com/p2panda/p2panda/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/p2panda/p2panda/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/p2panda/p2panda/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/p2panda/p2panda/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/p2panda/p2panda/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/p2panda/p2panda/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/p2panda/p2panda/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/p2panda/p2panda/releases/tag/v0.1.0
