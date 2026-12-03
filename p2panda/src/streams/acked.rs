@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use std::borrow::Borrow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex};
 
 use p2panda_core::logs::{LogHeights, LogRanges};
 use p2panda_core::{AnyOperation, Cursor, Hash, SeqNum, Topic, VerifyingKey};
@@ -15,6 +16,7 @@ use crate::operation::{Header, LogId};
 use crate::streams::StreamFrom;
 
 pub type Logs = BTreeMap<VerifyingKey, Vec<LogId>>;
+type HeldOperations = BTreeMap<(VerifyingKey, LogId), BTreeSet<SeqNum>>;
 
 /// Tracks a named cursor for a given topic and persists it in the store.
 #[derive(Clone, Debug)]
@@ -22,6 +24,7 @@ pub struct Acked {
     cursor_name: String,
     topic: Topic,
     store: SqliteStore,
+    held: Arc<Mutex<HeldOperations>>,
 }
 
 impl Acked {
@@ -38,6 +41,7 @@ impl Acked {
     pub fn from_name(store: SqliteStore, topic: impl Into<Topic>, name: impl AsRef<str>) -> Self {
         Self {
             store,
+            held: Arc::default(),
             topic: topic.into(),
             cursor_name: name.as_ref().to_string(),
         }
@@ -125,18 +129,39 @@ impl Acked {
         Ok(())
     }
 
+    /// Keep the persisted frontier behind a buffered or undecodable message.
+    pub(crate) fn hold(&self, header: &Header) {
+        self.held
+            .lock()
+            .expect("acknowledgment lock")
+            .entry((header.verifying_key, header.extensions.log_id()))
+            .or_default()
+            .insert(header.seq_num);
+    }
+
     pub(crate) async fn ack_tx(&self, header: impl Borrow<Header>) -> Result<(), AckedError> {
         let header = header.borrow();
-
+        let log = (header.verifying_key, header.extensions.log_id());
         let mut cursor = self.cursor().await?;
-
-        cursor.advance(
-            header.verifying_key,
-            header.extensions.log_id(),
-            header.seq_num,
-        );
-
-        self.store.set_cursor_tx(&cursor).await?;
+        let blocked = self
+            .held
+            .lock()
+            .expect("acknowledgment lock")
+            .get(&log)
+            .is_some_and(|held| held.range(..header.seq_num).next().is_some());
+        if !blocked {
+            cursor.advance(log.0, log.1, header.seq_num);
+            self.store.set_cursor_tx(&cursor).await?;
+        }
+        // An ack at a held position releases that position even if an earlier
+        // hold prevented advancing the stored cursor. The tail can replay.
+        let mut held = self.held.lock().expect("acknowledgment lock");
+        if let Some(seqs) = held.get_mut(&log) {
+            seqs.remove(&header.seq_num);
+            if seqs.is_empty() {
+                held.remove(&log);
+            }
+        }
 
         Ok(())
     }

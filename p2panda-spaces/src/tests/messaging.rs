@@ -64,7 +64,10 @@ async fn receive_space_history_after_add() {
 
         // Replaying buffered messages before being welcomed must not release them twice.
         if [message_1_id, message_2_id].contains(&message.hash()) {
-            assert!(bob_manager.process(message).await.unwrap().is_empty());
+            assert!(matches!(
+                bob_manager.process(message).await.unwrap().as_slice(),
+                [Event::ApplicationDeferred { operation_id }] if *operation_id == message.hash()
+            ));
         }
     }
 

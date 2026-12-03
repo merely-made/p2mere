@@ -78,7 +78,13 @@ where
     //
     // NOTE: This needs to happen before forwarding system events, as acking those would otherwise
     // move the cursor past the released messages.
-    let application_messages = application_messages(&event, store).await;
+    let (application_messages, mut held) = application_messages(&event, store).await;
+
+    // Keep the cursor behind messages which are still buffered, can't be loaded or can't be decoded,
+    // so acking later operations doesn't remove them from the replay range.
+    if held {
+        acked.hold(event.header());
+    }
 
     for (origin, bytes) in &application_messages {
         let success = decode_application_event(origin, topic, acked, bytes, &mut forward_events);
@@ -86,6 +92,9 @@ where
         // Only ack events automatically if decoding did not fail.
         if success {
             ack_if_automatic(origin, ack_policy, acked, &mut forward_events).await;
+        } else {
+            acked.hold(origin.header());
+            held |= origin.hash() == event.hash();
         }
     }
 
@@ -104,8 +113,8 @@ where
         StreamType::Space => process_spaces_events(&event, &mut forward_events),
     };
 
-    // Spaces events are forwarded to the application layer.
-    if is_spaces_event(&event) {
+    // Spaces events are forwarded to the application layer. Acking a held operation would release it.
+    if is_spaces_event(&event) && !held {
         ack_if_automatic(&event, ack_policy, acked, &mut forward_events).await;
     }
 
@@ -117,35 +126,48 @@ fn is_spaces_event(event: &Event) -> bool {
 }
 
 /// Extracts the bodies from an event which are meant for the application layer.
-async fn application_messages<'a>(event: &'a Event, store: &SqliteStore) -> Vec<(Event, &'a [u8])> {
+///
+/// The returned flag is set if the event itself needs to stay un-acked, because its message is still
+/// buffered or a message it released could not be loaded.
+async fn application_messages<'a>(
+    event: &'a Event,
+    store: &SqliteStore,
+) -> (Vec<(Event, &'a [u8])>, bool) {
     let ProcessorStatus::Completed(SpacesResult::Processed { ref events }) = event.spaces else {
         // Bodies of spaces operations (for example key bundles) are never forwarded directly.
         if is_spaces_event(event) {
-            return vec![];
+            return (vec![], false);
         }
 
-        return event
+        let messages = event
             .body()
             .map(|body| (event.clone(), body.as_bytes()))
             .into_iter()
             .collect();
+        return (messages, false);
     };
 
     // TODO: This feels like a workaround for the buffered application messages inside of
     // p2panda-spaces.
     let mut messages = Vec::new();
+    let mut held = false;
     for space_event in events {
-        if let p2panda_spaces::Event::Application {
-            operation_id: id,
-            data,
-            ..
-        } = space_event
-            && let Some(event) = original_operation(event, *id, space_event, store).await
-        {
-            messages.push((event, data.as_slice()));
+        match space_event {
+            p2panda_spaces::Event::Application {
+                operation_id: id,
+                data,
+                ..
+            } => match original_operation(event, *id, space_event, store).await {
+                Some(event) => messages.push((event, data.as_slice())),
+                None => held = true,
+            },
+            p2panda_spaces::Event::ApplicationDeferred { operation_id } => {
+                held |= *operation_id == event.hash();
+            }
+            _ => (),
         }
     }
-    messages
+    (messages, held)
 }
 
 /// Returns the event for the operation an application message was originally published in.
@@ -187,7 +209,8 @@ fn process_spaces_events<M>(event: &Event, forward_events: &mut Vec<ForwardEvent
     // Multiple spaces events can be released at once, convert them to stream- or system-events.
     for space_event in events {
         match space_event {
-            p2panda_spaces::Event::Application { .. } => {
+            p2panda_spaces::Event::Application { .. }
+            | p2panda_spaces::Event::ApplicationDeferred { .. } => {
                 // Noop. Here we only handle system events.
             }
             p2panda_spaces::Event::Member(member) => {
@@ -329,6 +352,7 @@ mod tests {
 
     use p2panda_auth::group::GroupAction;
     use p2panda_core::cbor::encode_cbor;
+    use p2panda_core::traits::Digest;
     use p2panda_core::{PruneFlag, SigningKey, Topic};
     use p2panda_spaces::{GroupContext, SpaceContext, SpaceEvent};
     use p2panda_store::SqliteStore;
@@ -646,5 +670,84 @@ mod tests {
 
         assert_eq!(forwarded.len(), 1);
         assert!(node.has_nacked_events().await, "needs to be manually acked");
+    }
+    #[tokio::test]
+    async fn later_ack_keeps_undecodable_space_message_in_replay_range() {
+        let node = TestNode::new().await;
+
+        let mut unreadable = node.forge_space_event(None).await;
+        let author = unreadable.header().verifying_key;
+        let log_id = unreadable.header().extensions.log_id();
+        unreadable.spaces = ProcessorStatus::Completed(SpacesResult::Processed {
+            events: vec![p2panda_spaces::Event::Application {
+                space_id: node.topic.into(),
+                operation_id: unreadable.hash(),
+                data: vec![0xff],
+            }],
+        });
+        let later = node.forge_space_event(None).await;
+        let tail = later.header().seq_num;
+
+        for event in [unreadable, later] {
+            process_operation_out::<String>(
+                event,
+                node.topic,
+                StreamType::Space,
+                AckPolicy::Automatic,
+                &node.store,
+                &node.acked,
+            )
+            .await;
+        }
+
+        // Use a new handle which doesn't know about the in-memory holds.
+        let fresh = Acked::new(node.store.clone(), node.topic);
+        let ranges = fresh.nacked_log_ranges(StreamFrom::Frontier).await.unwrap();
+        assert_eq!(ranges[&author][&log_id], (None, Some(tail)));
+    }
+
+    #[tokio::test]
+    async fn deferred_space_message_is_held_until_released() {
+        let node = TestNode::new().await;
+        let space_id = node.topic.into();
+
+        let mut deferred = node.forge_space_event(None).await;
+        let operation_id = deferred.hash();
+        deferred.spaces = ProcessorStatus::Completed(SpacesResult::Processed {
+            events: vec![p2panda_spaces::Event::ApplicationDeferred { operation_id }],
+        });
+        let later = node.forge_space_event(None).await;
+
+        for event in [deferred, later] {
+            process_operation_out::<String>(
+                event,
+                node.topic,
+                StreamType::Space,
+                AckPolicy::Automatic,
+                &node.store,
+                &node.acked,
+            )
+            .await;
+        }
+        assert!(node.has_nacked_events().await, "held while buffered");
+
+        let mut welcome = node.forge_space_event(None).await;
+        welcome.spaces = ProcessorStatus::Completed(SpacesResult::Processed {
+            events: vec![p2panda_spaces::Event::Application {
+                space_id,
+                operation_id,
+                data: encode_cbor(&"Hallo!").unwrap(),
+            }],
+        });
+        process_operation_out::<String>(
+            welcome,
+            node.topic,
+            StreamType::Space,
+            AckPolicy::Automatic,
+            &node.store,
+            &node.acked,
+        )
+        .await;
+        assert!(!node.has_nacked_events().await, "acked after release");
     }
 }

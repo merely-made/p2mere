@@ -72,6 +72,9 @@ pub enum Event<C> {
         data: Vec<u8>,
     },
 
+    /// An encrypted application message was queued until the local member is welcomed.
+    ApplicationDeferred { operation_id: OperationId },
+
     /// A membership change occurred on a space.
     ///
     /// This event is emitted every time the membership of a space changes, also if the local

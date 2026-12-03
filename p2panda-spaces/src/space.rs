@@ -609,6 +609,12 @@ where
             encryption_output,
         );
 
+        if !space_y.encryption_y.orderer.is_welcomed() {
+            events.push(Event::ApplicationDeferred {
+                operation_id: encryption_message.id(),
+            });
+        }
+
         // Filter out application events if the author has concurrently lost their write access.
         //
         // This case occurs if a member published messages before receiving the control message
