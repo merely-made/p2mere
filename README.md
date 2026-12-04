@@ -1,104 +1,48 @@
-<h1 align="center">p2panda</h1>
+# p2mere
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/p2panda/.github/main/assets/panda-left.gif" width="auto" height="30px">
-  <strong>All the things a panda needs</strong>
-  <img src="https://raw.githubusercontent.com/p2panda/.github/main/assets/panda-right.gif" width="auto" height="30px">
-</div>
+p2mere is the merely-made fork of [p2panda](https://github.com/p2panda/p2panda):
+p2panda's data types, sync, storage, discovery and group encryption, published
+as `p2mere-*` crates for the Merely stack.
 
-<div align="center">
-  <h3>
-    <a href="https://github.com/p2panda/p2panda/releases">
-      Releases
-    </a>
-    <span> | </span>
-    <a href="https://p2panda.org">
-      Website
-    </a>
-  </h3>
-</div>
+It follows upstream closely and carries the stack's own patches over it.
+[UPSTREAM.md](UPSTREAM.md) records the upstream commit each release descends
+from, every intake, and every patch with its reason. Library names are
+unchanged (`p2panda_core`, `p2panda_sync`, ...), so code written against
+p2panda builds against p2mere with only its manifest changed.
 
-p2panda aims to provide everything you need to build modern, privacy-respecting and secure
-local-first applications.
+## Crates
 
-We have adopted a modular approach—allowing projects the freedom to pick what they need and
-integrate it with minimal friction. We believe this approach contributes the most to a wider,
-interoperable p2p ecosystem which outlives “framework lock-in”.
+| Crate | What it is |
+| --- | --- |
+| [`p2mere-core`](https://crates.io/crates/p2mere-core) | Extensible data types for secure, distributed exchange of data. |
+| [`p2mere-sync`](https://crates.io/crates/p2mere-sync) | Local-first sync for append-only logs, and traits to build your own. |
+| [`p2mere-store`](https://crates.io/crates/p2mere-store) | Store traits, with a SQLite implementation (on disk or in memory). |
+| [`p2mere-stream`](https://crates.io/crates/p2mere-stream) | Processing for streams of operations before they reach the application. |
+| [`p2mere-discovery`](https://crates.io/crates/p2mere-discovery) | Confidential topic and node discovery protocol. |
+| [`p2mere-blobs`](https://crates.io/crates/p2mere-blobs) | Blob storage, retrieval and synchronisation. |
+| [`p2mere-auth`](https://crates.io/crates/p2mere-auth) | Decentralised group management with per-member permissions. |
+| [`p2mere-encryption`](https://crates.io/crates/p2mere-encryption) | Group data and message encryption with post-compromise security and optional forward secrecy. |
+| [`p2mere-spaces`](https://crates.io/crates/p2mere-spaces) | Data encryption for multi-device groups. |
 
-Many of our Rust crates operate over raw bytes and are fully compatible with your own data types and
-any CRDT. In case you don't plan on building your own peer-to-peer protocol, we have you covered
-with all features required to build a mobile or desktop application.
+Since 0.13.0 the fork does not carry upstream's `p2panda-net` or the umbrella
+`p2panda` crate. Their networking (address book, mDNS, discovery, gossip and log
+sync) now lives in [Murm](https://github.com/merely-made/murm)'s
+`murm-overlay`, on an iroh endpoint the host binds.
 
-We're using existing libraries like [iroh](https://github.com/n0-computer/iroh) and well-established
-standards such as BLAKE3, Ed25519, CBOR, TLS, QUIC and more - as long as they give us the radical
-offline-first guarantee we need.
+## Credit and licence
 
-We want collaboration, encryption and access-control to work even when operating over unstable or
-ephemeral connections. Towards this end, we're actively working alongside researchers to design and
-implement resilient solutions.
+p2mere is p2panda's work, by the p2panda authors, with the merely-made patches
+listed in [UPSTREAM.md](UPSTREAM.md). Licensed under either of the
+[Apache License, Version 2.0](LICENSES/Apache-2.0.txt) or the
+[MIT license](LICENSES/MIT.txt), at your option, as upstream is.
 
-p2panda is "broadcast-only" at it’s heart, making any data not only offline-first but also
-compatible with post-internet communication infrastructure, such as shortwave, packet radio,
-Bluetooth Low Energy, LoRa or simply a USB stick.
-
-> 🚧 This library is under active development and the APIs are not yet considered stable for
-> production use. Core data types and user-facing APIs may still undergo breaking changes. Stability
-> guarantees will improve with the release of v1.0.0.
-
-## Getting Started
-
-The fastest path to get started with p2panda is to use our high-level [p2panda
-API](https://docs.rs/p2panda).
-
-For more low-level hacking check out the list of our libraries below.
-
-## Other languages / FFI
-
-There's experimental support for bindings of p2panda's high-level API into alternative programming
-languages and flavours:
-
-- [`p2panda-gobject`] Introspectable GLib/GObject API for various languages
-- [`p2panda-ffi`] Node.js, Python and Go support via UniFFI
-
-## Libraries
-
-p2mere, the merely-made fork, carries the libraries below. Upstream's high-level `p2panda`
-crate and `p2panda-net` are not part of the fork since 0.13.0; see [UPSTREAM.md](UPSTREAM.md).
-
-📦 [`p2panda-discovery`](https://crates.io/crates/p2panda-discovery) - Confidential topic and node discovery protocol.
-
-📦 [`p2panda-sync`](https://crates.io/crates/p2panda-sync) - Local-first sync for append-only logs and traits to build your own.
-
-📦 [`p2panda-blobs`](https://crates.io/crates/p2panda-blobs) - Efficiently send, receive and store (very large) files.
-
-📦 [`p2panda-core`](https://crates.io/crates/p2panda-core) - Highly extensible data-types of the p2panda protocol for secure, distributed and efficient exchange of data, supporting networks from the internet to packet radio, LoRa or BLE.
-
-📦 [`p2panda-store`](https://crates.io/crates/p2panda-store) - Interfaces and implementations to store p2panda data types in databases, memory or file-systems.
-
-📦 [`p2panda-stream`](https://crates.io/crates/p2panda-stream) - Collection of various methods to process your p2panda data streams before they reach your application.
-
-📦 [`p2panda-spaces`](https://crates.io/crates/p2panda-spaces) - Data encryption for multi-device groups.
-
-📦 [`p2panda-encryption`](https://crates.io/crates/p2panda-encryption) - Decentralised data- and message encryption for groups with post-compromise security and optional forward secrecy.
-
-📦 [`p2panda-auth`](https://crates.io/crates/p2panda-auth) - Decentralised group management with fine-grained, per-member permissions.
-
-[`p2panda-ffi`]: https://github.com/p2panda/p2panda-ffi
-[`p2panda-gobject`]: https://github.com/p2panda/p2panda-gobject
-
-## License
-
-Licensed under either of [Apache License, Version 2.0] or [MIT license] at your option.
-
-Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in
-p2panda by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any
-additional terms or conditions.
-
-[Apache License, Version 2.0]: https://github.com/p2panda/p2panda/blob/main/LICENSES/Apache-2.0.txt
-[MIT license]: https://github.com/p2panda/p2panda/blob/main/LICENSES/MIT.txt
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion by you, as defined in the Apache-2.0 license, shall be dual
+licensed as above, without any additional terms or conditions.
 
 ---
 
-_This project has received funding from the European Union’s Horizon 2020 research and innovation
-programme within the framework of the NGI-POINTER Project funded under grant agreement No 871528,
-NGI-ASSURE No 957073, NGI0-ENTRUST No 101069594 and NGI0-COMMONS No 101135429._
+_p2panda has received funding from the European Union's Horizon 2020 research
+and innovation programme within the framework of the NGI-POINTER Project funded
+under grant agreement No 871528, NGI-ASSURE No 957073, NGI0-ENTRUST No 101069594
+and NGI0-COMMONS No 101135429._
