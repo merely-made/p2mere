@@ -305,6 +305,12 @@ what each part does here. All p2mere packages move together to 0.13.0
   RUSTSEC-2026-0173: proc-macro-error2 is still reached through hpke-rs on some targets and
   `cargo deny check` fails without the entry. `RELEASE.md` takes upstream's rewrite.
 - Declined: nothing outside net and the umbrella. No sync message format changed.
+- Merged from p2mere main after the branch was cut: `2f106873`, which keeps an ack cursor
+  behind buffered and undecodable space messages. Its `p2panda-spaces` half is taken: spaces
+  reports a message queued until the local member is welcomed as `Event::ApplicationDeferred`.
+  Its other half held the umbrella's `Acked` cursor (`streams/acked.rs`, `post_pipeline.rs`),
+  which leaves the fork with the umbrella; nothing else in 0.13.0 advances an ack cursor, and
+  no family repo names the umbrella.
 
 Tests: `test --workspace` passes with and without `--all-features` (287 unit tests and
 13 doc-tests; 3 doc-tests ignored); `check --workspace --all-targets --all-features`

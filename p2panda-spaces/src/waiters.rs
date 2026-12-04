@@ -42,7 +42,7 @@ impl<C> EventWaiters<C> {
                 Event::Member(member) => self.members.notify(member),
                 Event::Groups(event) => self.groups.notify(event),
                 Event::Spaces(event) => self.spaces.notify(event),
-                Event::Application { .. } => 0,
+                Event::Application { .. } | Event::ApplicationDeferred { .. } => 0,
             };
         }
 

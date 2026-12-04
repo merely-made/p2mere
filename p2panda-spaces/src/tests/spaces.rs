@@ -583,10 +583,13 @@ async fn receive_control_messages() {
 
     bob.persist_operation(&message_03).await.unwrap();
     let events = bob.manager.process(&message_03).await.unwrap();
-    assert!(events.is_empty());
+    assert!(matches!(
+        events.as_slice(),
+        [Event::ApplicationDeferred { operation_id }] if *operation_id == message_03.hash()
+    ));
     bob.persist_operation(&message_04).await.unwrap();
-    let _ = bob.manager.process(&message_04).await.unwrap();
-    assert!(events.is_empty());
+    let events = bob.manager.process(&message_04).await.unwrap();
+    assert!(matches!(events.as_slice(), [Event::Groups(_)]));
     bob.persist_operation(&message_05).await.unwrap();
     let events = bob.manager.process(&message_05).await.unwrap();
     // The application message arrives only after bob is welcomed.
