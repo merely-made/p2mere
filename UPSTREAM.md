@@ -291,6 +291,9 @@ what each part does here. All p2mere packages move together to 0.13.0
   net half of the `sink` fix (`b6899c09`), ephemeral test-node ports (0.11.1), topic actor
   join on shutdown (`3800c259`), live-session drain (`987f7e2a`) and `IrohConfig::portmapper`
   (`f83bb990`). Which sync patches survive upstream's rewrite is decided in the port (D26).
+- Murm deleted `murm-overlay`'s `sync` module on 2026-12-07 (murm_under_p2mere B4, D45):
+  `murm-sync`'s `JoinedSpace` runs `TopicLogSync` on any carrier instead. Upstream fixes to
+  the net sync manager no longer have anywhere to go; fixes to `p2panda-sync` still do.
 - Upstream's net changes in the range (the sync session rewrite `6f94e9ad` with `289a77ed`,
   `501b20b5`, `065a51f5` and `c1a7282d`; the gossip fix `ba97a823`) are not carried here. The
   gossip fix is ported into `murm-overlay` (D20); the rewrite is ported there once (D21).
